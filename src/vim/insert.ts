@@ -1,8 +1,8 @@
 import type { Action, HandlerResult, KeyEvent, PromptAccess, VimState } from "./types";
-import { PASS } from "./util";
+import { isEscape, PASS } from "./util";
 
 export function handleInsertKey(state: VimState, _key: string, ev: KeyEvent, prompt: PromptAccess): HandlerResult {
-  if (ev.name === "escape") {
+  if (isEscape(ev)) {
     state.mode = "normal";
     const actions: Action[] = [];
     // Vim moves cursor one left when leaving insert mode,
@@ -18,6 +18,11 @@ export function handleInsertKey(state: VimState, _key: string, ev: KeyEvent, pro
     return { consume: true, actions: [{ type: "cmd", cmd: "input.submit" }] };
   }
   if (ev.name === "return") {
+    // The insertEnterSubmits option makes plain Enter submit the prompt,
+    // matching real vim where Enter in insert mode submits the buffer.
+    if (state.insertEnterSubmits) {
+      return { consume: true, actions: [{ type: "cmd", cmd: "input.submit" }] };
+    }
     return { consume: true, actions: [{ type: "cmd", cmd: "input.newline" }] };
   }
   if (ev.name === "tab") {

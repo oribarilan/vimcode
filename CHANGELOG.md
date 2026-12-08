@@ -8,6 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+
+- Added the `insertEnterSubmits` option: when enabled, plain Enter submits the prompt from insert mode instead of inserting a newline, while autocomplete selection keeps working ([#94](https://github.com/oribarilan/vimcode/issues/94)).
+
+### Fixed
+
+- `Ctrl+[` now behaves like `Escape` in insert, normal and visual modes. Terminals using the kitty keyboard protocol (enabled by OpenCode) deliver `Ctrl+[` as a distinct chord instead of the raw ESC byte, so it previously did nothing.
+
 ## [0.19.2] — 2026-10-14
 
 ### Added

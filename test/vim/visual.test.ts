@@ -170,6 +170,14 @@ describe("handleVisualKey — exit and passthrough", () => {
     expect(r.actions).toContainEqual({ type: "mode", mode: "normal" });
   });
 
+  it("Ctrl+[ exits visual mode and clears selection (escape alias)", () => {
+    const r = handleVisualKey(state, "[", ev("[", { ctrl: true }));
+    expect(r.consume).toBe(true);
+    expect(state.mode).toBe("normal");
+    expect(r.actions).toContainEqual({ type: "clearSelection" });
+    expect(r.actions).toContainEqual({ type: "mode", mode: "normal" });
+  });
+
   it("v exits visual mode and clears selection", () => {
     const r = handleVisualKey(state, "v", ev("v"));
     expect(r.consume).toBe(true);

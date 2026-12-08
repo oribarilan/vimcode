@@ -37,6 +37,9 @@ export type VimState = {
   oneShotNormal: boolean;
   disabled: boolean;
   visualAnchor?: number;
+  // When true, plain Enter in insert mode submits the prompt instead of
+  // inserting a newline (the insertEnterSubmits plugin option).
+  insertEnterSubmits: boolean;
 };
 
 export type KeyEvent = {

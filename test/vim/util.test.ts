@@ -1,6 +1,26 @@
 import { describe, expect, it } from "bun:test";
-import { translateKey } from "../../src/vim";
+import { isEscape, translateKey } from "../../src/vim";
 import { ev } from "../support";
+
+// ── isEscape ───────────────────────────────────────────────
+
+describe("isEscape", () => {
+  it("matches the Escape key", () => {
+    expect(isEscape(ev("escape"))).toBe(true);
+  });
+
+  it("matches Ctrl+[ (kitty keyboard protocol escape chord)", () => {
+    expect(isEscape(ev("[", { ctrl: true }))).toBe(true);
+  });
+
+  it("does not match plain [", () => {
+    expect(isEscape(ev("["))).toBe(false);
+  });
+
+  it("does not match other ctrl chords", () => {
+    expect(isEscape(ev("x", { ctrl: true }))).toBe(false);
+  });
+});
 
 // ── translateKey ────────────────────────────────────────────
 

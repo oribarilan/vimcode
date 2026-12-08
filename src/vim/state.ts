@@ -8,6 +8,7 @@ export function createVimState(): VimState {
     yankRegister: "",
     oneShotNormal: false,
     disabled: false,
+    insertEnterSubmits: false,
   };
 }
 

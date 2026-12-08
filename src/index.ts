@@ -11,6 +11,7 @@ import {
   handleInsertKey,
   handleNormalKey,
   handleVisualKey,
+  isEscape,
   toggleVimMode,
   translateKey,
 } from "./vim";
@@ -24,6 +25,8 @@ const plugin = {
     let displayedContext = mainContext;
     const startMode = options?.startMode === "normal" ? "normal" : "insert";
     state.mode = startMode;
+    const insertEnterSubmits = options?.insertEnterSubmits === true;
+    state.insertEnterSubmits = insertEnterSubmits;
     const leaderKeys = resolveLeaderKeys();
 
     // Resolve modeIndicator: "toast" (default) or "none".
@@ -193,6 +196,7 @@ const plugin = {
       let context = answerContexts.get(editor);
       if (!context) {
         context = createEditingContext();
+        context.state.insertEnterSubmits = insertEnterSubmits;
         answerContexts.set(editor, context);
       }
       return context;
@@ -577,7 +581,7 @@ const plugin = {
         // dispatchCommand returns { ok } — true when the autocomplete layer
         // is active and handled the command, false when it's hidden/disabled.
         if (!answer && state.mode === "insert") {
-          if (ctx.event.name === "escape") {
+          if (isEscape(ctx.event)) {
             const r = api.keymap.dispatchCommand("prompt.autocomplete.hide");
             if (r.ok) {
               ctx.consume();

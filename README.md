@@ -102,13 +102,14 @@ Put `options` alongside `package` in `cli.json`:
 | `updateCheck` | `boolean` | `true` | On startup, check GitHub for new versions (at most once per day). This is the only network request vimcode makes. Set to `false` to disable. |
 | `modeIndicator` | `"toast"` \| `"none"` | `"toast"` | How to show the current mode. `"toast"` flashes a brief notification on each switch. `"none"` disables it, relying on cursor shape alone. |
 | `startMode` | `"insert"` \| `"normal"` | `"insert"` | Which mode to start in when OpenCode launches. |
+| `insertEnterSubmits` | `boolean` | `false` | When `true`, plain Enter submits the prompt from insert mode instead of inserting a newline. Autocomplete keeps working: Enter still picks the selected item while the picker is open. |
 | `experimentalV2Leader` | `string` \| `string[]` \| `false` | `"ctrl+x"` | v2 only. Must match the host's leader key. Use `false` or `"none"` if the host leader is disabled. |
 
 ## What it does
 
 Adds normal/insert mode to OpenCode's prompt input. Escape enters normal mode, `i` goes back to insert. A brief toast shows the current mode on each switch (configurable).
 
-In insert mode, typing works normally. Enter adds a newline, Ctrl+Enter submits. The file picker and autocomplete keep working: Enter picks the selected item, Escape closes the picker without leaving insert.
+In insert mode, typing works normally. Enter adds a newline, Ctrl+Enter submits (or set `insertEnterSubmits: true` so Enter submits directly). The file picker and autocomplete keep working: Enter picks the selected item, Escape closes the picker without leaving insert.
 
 In normal mode, keys are vim commands. Unrecognized keys get swallowed so you don't accidentally type into the prompt. `:` opens the command palette.
 
@@ -131,6 +132,8 @@ Read-only child-session views pass keys to OpenCode without changing your Vim mo
 ### Escape behavior
 
 First Escape in insert mode switches to normal - it won't trigger OpenCode's double-escape interrupt. So canceling a running response from insert mode takes 3 escapes: one for normal, two more for the interrupt.
+
+`Ctrl+[` is treated as an alias for Escape in insert, normal, and visual mode. Terminals using the kitty keyboard protocol (which OpenCode enables) deliver `Ctrl+[` as a distinct chord instead of the raw ESC byte, so it needs explicit handling.
 
 ### Leader key
 
@@ -277,6 +280,7 @@ All normal-mode motions work for extending the selection: `h` `j` `k` `l` `w` `b
 | `j` `k` | Cycle prompt history (when input is empty) |
 | `Enter` | Submit prompt |
 | `Escape` | Pass through for double-escape interrupt |
+| `Ctrl+[` | Alias for `Escape` |
 
 ## Known gaps
 

@@ -3,10 +3,26 @@ import { DELETE_MOTION, MOTIONS, SELECT_MOTIONS } from "./tables";
 import { currentLineRange, endOfWord } from "./text";
 import { resolveTextObject } from "./textobject";
 import type { Action, HandlerResult, KeyEvent, Operator, PromptAccess, VimState } from "./types";
-import { PASS, pushN } from "./util";
+import { isEscape, PASS, pushN } from "./util";
 
 export function handleNormalKey(state: VimState, key: string, ev: KeyEvent, prompt: PromptAccess): HandlerResult {
   if (ev.meta || ev.super) return PASS;
+
+  // Escape (or Ctrl+[ under the kitty keyboard protocol) cancels pending
+  // state. Checked before the ctrl guard so the Ctrl+[ chord behaves like
+  // the Escape key; in one-shot normal it returns to insert. Passes through
+  // so the host still sees it (double-escape interrupt).
+  if (isEscape(ev)) {
+    if (state.oneShotNormal) {
+      state.oneShotNormal = false;
+      state.mode = "insert";
+      resetPending(state);
+      return { consume: true, actions: [{ type: "mode", mode: "insert" }] };
+    }
+    resetPending(state);
+    return PASS;
+  }
+
   if (ev.ctrl) {
     if (ev.name === "r") {
       resetPending(state);
@@ -19,17 +35,6 @@ export function handleNormalKey(state: VimState, key: string, ev: KeyEvent, prom
   // OpenCode handles them (e.g. exiting the subagent view from normal mode,
   // issue #63). Consuming them here would swallow the key and trap the user.
   if (ev.name === "up" || ev.name === "down" || ev.name === "left" || ev.name === "right") {
-    return PASS;
-  }
-
-  if (ev.name === "escape") {
-    if (state.oneShotNormal) {
-      state.oneShotNormal = false;
-      state.mode = "insert";
-      resetPending(state);
-      return { consume: true, actions: [{ type: "mode", mode: "insert" }] };
-    }
-    resetPending(state);
     return PASS;
   }
 

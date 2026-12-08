@@ -568,6 +568,22 @@ describe("handleNormalKey — special keys", () => {
     expect(r.consume).toBe(false);
     expect(state.pending).toEqual({ kind: "none" });
   });
+
+  it("ctrl+[ → passthrough, resets pending operator (escape alias)", () => {
+    state.pending = { kind: "operator", op: "d" };
+    const r = handleNormalKey(state, "[", ev("[", { ctrl: true }), mockPrompt);
+    expect(r.consume).toBe(false);
+    expect(state.pending).toEqual({ kind: "none" });
+  });
+
+  it("ctrl+[ exits one-shot normal back to insert", () => {
+    state.oneShotNormal = true;
+    const r = handleNormalKey(state, "[", ev("[", { ctrl: true }), mockPrompt);
+    expect(r.consume).toBe(true);
+    expect(state.mode).toBe("insert");
+    expect(state.oneShotNormal).toBe(false);
+    expect(r.actions).toContainEqual({ type: "mode", mode: "insert" });
+  });
 });
 
 // ── handleNormalKey — replace (r) ──────────────────────────

@@ -231,6 +231,70 @@ describe("plugin init", () => {
   });
 });
 
+// ── insertEnterSubmits option ─────────────────────────────
+
+describe("insertEnterSubmits option", () => {
+  async function setup(insertEnterSubmits: boolean) {
+    const plugin = (await import("../src/index")).default;
+    const editor = {
+      plainText: "",
+      cursorOffset: 0,
+      visualCursor: { logicalRow: 0 },
+      cursorStyle: { style: "line" as const, blinking: true },
+      insertText: () => {},
+      setSelectionInclusive: () => {},
+      editorView: {},
+      editBuffer: {},
+    };
+    const dispatched: string[] = [];
+    // biome-ignore lint/suspicious/noExplicitAny: test mock
+    let handler: (ctx: any) => void;
+
+    const api = {
+      renderer: { currentFocusedEditor: editor, currentFocusedRenderable: editor },
+      ui: { toast: () => {}, dialog: { open: false } },
+      keymap: {
+        intercept: (_e: string, h: typeof handler) => {
+          handler = h;
+        },
+        dispatchCommand: (cmd: string) => {
+          dispatched.push(cmd);
+          return { ok: false };
+        },
+      },
+      route: { current: { name: "home", params: {} } },
+      state: { session: { question: () => [], permission: () => [] } },
+      lifecycle: { onDispose: () => {} },
+      kv: {},
+    };
+
+    // biome-ignore lint/suspicious/noExplicitAny: mock API
+    await plugin.tui(api as any, { updateCheck: false, insertEnterSubmits }, undefined as any);
+
+    const press = (name: string) => {
+      handler?.({ event: { name, eventType: "press" }, consume: () => {} });
+    };
+
+    return { press, dispatched };
+  }
+
+  it("Enter submits the prompt when insertEnterSubmits is true", async () => {
+    const { press, dispatched } = await setup(true);
+    press("return");
+    await Bun.sleep(20);
+    expect(dispatched).toContain("input.submit");
+    expect(dispatched).not.toContain("input.newline");
+  });
+
+  it("Enter inserts a newline by default", async () => {
+    const { press, dispatched } = await setup(false);
+    press("return");
+    await Bun.sleep(20);
+    expect(dispatched).toContain("input.newline");
+    expect(dispatched).not.toContain("input.submit");
+  });
+});
+
 // ── undo snapshot integration ─────────────────────────────
 
 describe("undo snapshot — deleteRange + u", () => {

@@ -3,11 +3,21 @@ import { SELECT_MOTIONS } from "./tables";
 import { endOfWord } from "./text";
 import { resolveTextObject } from "./textobject";
 import type { Action, HandlerResult, KeyEvent, PromptAccess, VimState } from "./types";
-import { PASS, pushN } from "./util";
+import { isEscape, PASS, pushN } from "./util";
 
 export function handleVisualKey(state: VimState, key: string, ev: KeyEvent, prompt: PromptAccess): HandlerResult {
   if (ev.meta || ev.super) return PASS;
-  if (ev.ctrl) return PASS;
+  if (ev.ctrl) {
+    // Ctrl+[ is the terminal's escape chord under the kitty keyboard
+    // protocol; exit visual mode like the Escape key. Plain Escape is
+    // handled below so pending text objects keep their current behavior.
+    if (isEscape(ev)) {
+      const actions: Action[] = [];
+      exitVisual(state, actions);
+      return { consume: true, actions };
+    }
+    return PASS;
+  }
 
   // Arrow keys are host navigation, not selection motions, so pass them
   // through so vimcode never traps them (issue #63).

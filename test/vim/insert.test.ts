@@ -24,10 +24,38 @@ describe("handleInsertKey", () => {
     expect(r.actions).toContainEqual({ type: "mode", mode: "normal" });
   });
 
+  it("ctrl+[ → consume, mode normal (escape alias)", () => {
+    const r = handleInsertKey(state, "[", ev("[", { ctrl: true }), mockPrompt);
+    expect(r.consume).toBe(true);
+    expect(state.mode).toBe("normal");
+    expect(r.actions).toContainEqual({ type: "mode", mode: "normal" });
+  });
+
+  it("ctrl+[ mid-line moves cursor one left", () => {
+    const midLinePrompt: PromptAccess = {
+      getLine: () => "hello world",
+      getLineCount: () => 1,
+      getCursorLine: () => 0,
+      getCursorOffset: () => 5,
+      getPlainText: () => "hello world",
+    };
+    const r = handleInsertKey(state, "[", ev("[", { ctrl: true }), midLinePrompt);
+    expect(r.consume).toBe(true);
+    expect(cursorTos(r.actions)).toEqual([4]);
+  });
+
   it("enter → consume, input.newline", () => {
     const r = handleInsertKey(state, "return", ev("return"), mockPrompt);
     expect(r.consume).toBe(true);
     expect(cmds(r.actions)).toContain("input.newline");
+  });
+
+  it("enter with insertEnterSubmits → input.submit", () => {
+    state.insertEnterSubmits = true;
+    const r = handleInsertKey(state, "return", ev("return"), mockPrompt);
+    expect(r.consume).toBe(true);
+    expect(cmds(r.actions)).toContain("input.submit");
+    expect(cmds(r.actions)).not.toContain("input.newline");
   });
 
   it("ctrl+enter → consume, input.submit", () => {
